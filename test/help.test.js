@@ -1,0 +1,8 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { H } from '../src/help.i18n.js'; import { T } from '../src/i18n.js'; import { nextSteps } from '../src/help.js';
+test('every warning sign has an explanation and an action in both languages', () => { for (const l of ['es', 'en']) { assert.deepEqual(Object.keys(H[l].act).sort(), Object.keys(T[l].sig).sort()); for (const i of Object.keys(T[l].sig)) assert.equal(nextSteps([i], H[l]).length, 1); } });
+test('both languages offer the same help', () => { const s = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? (k === 'e' ? v.map((x) => x[1].length) : v.length) : typeof v])); assert.deepEqual(s(H.es), s(H.en)); });
+test('the most urgent actions come first', () => assert.equal(nextSteps(['rush', 'link', 'code', 'pay'], H.es)[0], H.es.act.code));
+test('the bank message works empty or filled', () => { for (const l of ['es', 'en']) { assert.ok(!/undefined/.test(H[l].bank({}))); assert.match(H[l].bank({ when: 'hoy', much: '$180', how: 'x', who: 'y' }), /\$180/); } });
+import { check } from '../src/check.js';
+for (const m of ['Necesito que me transfieras $180', '¿Me puedes prestar $50?', '¿podrías enviarme 200 dólares?', 'Mándame $30 por favor', 'Can you send me $180 today', 'me depositas $75 y te pago mañana', 'yappéame $40']) test('asks for money: ' + m, () => assert.ok(check(m).ids.includes('pay')));
+for (const m of ['Ya te transferí $20, gracias', 'Recibiste una transferencia de $50', '¿Me pasas la foto del sábado?', 'Te mando la dirección, son las 7', 'Nunca envíes $180 a desconocidos', 'Mándame la ubicación, llego en 20']) test('ordinary message: ' + m, () => assert.equal(check(m).level, 0));

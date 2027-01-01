@@ -1,15 +1,17 @@
 import '@fontsource-variable/bricolage-grotesque/wdth.css';
 import './style.css';
-import { T } from './i18n.js'; import { CASES, SCAMS, TOTAL, decode } from './cases.js'; import { check } from './check.js'; import { createScene } from './scene.js';
+import { T } from './i18n.js'; import { CASES, SCAMS, TOTAL, decode } from './cases.js'; import { H } from './help.i18n.js'; import { markup, wire } from './help.js'; import { film } from './film.js';
 const lang = document.documentElement.lang === 'en' ? 'en' : 'es', t = T[lang], cases = CASES[lang], $ = (s) => document.querySelector(s), qs = new URLSearchParams(location.search);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, still = qs.has('still'), dare = decode(qs.get('r'));
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
 
-$('#app').innerHTML = `<section class="stage"><div id="css"></div><canvas id="c" aria-hidden="true"></canvas><header><a href="${lang === 'es' ? './en/' : '../'}${dare ? '?r=' + qs.get('r') : ''}" hreflang="${lang === 'es' ? 'en' : 'es'}">${t.other}</a></header><div class="side" id="side" tabindex="-1"></div><div class="screen" id="screen"></div></section>
-<main><section class="check"><div><h2>${t.cT}</h2><p>${t.cP}</p><label for="msg">${t.cL}</label><textarea id="msg" rows="7" maxlength="5000" placeholder="${t.cH}" spellcheck="false" autocomplete="off"></textarea><div class="row" id="cbtn"></div></div><div class="out" id="out" role="status"></div></section>
-<section class="help"><h2>${t.hT}</h2><ol>${t.h.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></section></main>
-<footer><p>${t.src} (<a href="https://www.prensa.com/politica/promesas-virtuales-enganos-reales-el-auge-de-las-estafas-en-panama/" target="_blank" rel="noopener">${t.srcA}</a>)${t.srcB}</p><p>${t.by}</p><a href="https://pablo-sanchez-portafolio.vercel.app" target="_blank" rel="noopener">${t.work}</a></footer>`;
+const h = H[lang], parts = markup(h, t);
+$('#app').innerHTML = `${parts.top}<main>${parts.mid}</main>
+<div class="story">${t.film.map((f) => `<section data-clip="${f.clip}"><div class="shot"><video muted playsinline preload="none" aria-hidden="true"></video></div><div class="say"><h2>${f.big}${f.count ? `<span class="tally">${f.count(23)}</span>` : ''}</h2><div><p>${f.p}</p><a href="${f.u}" target="_blank" rel="noopener">${f.s}</a></div></div></section>`).join('')}</div>
+<section class="stage" id="practica"><div id="css"></div><canvas id="c" aria-hidden="true"></canvas><div class="side" id="side" tabindex="-1"></div><div class="screen" id="screen"></div></section>
+<main>${parts.install}</main>
+<footer><p>${t.by}</p><a href="https://pablo-sanchez-portafolio.vercel.app" target="_blank" rel="noopener">${t.work}</a></footer>`;
 
 /* ---------- Simulator ---------- */
 const side = $('#side'), screen = $('#screen'); let view = null, i = 0, marks = '', worst = [], run = 0;
@@ -19,8 +21,7 @@ new ResizeObserver(() => { if (/intro|play/.test(side.className)) measure(); }).
 const bar = () => el('div', 'bar', '9:41', el('i'));
 function intro() {
   i = 0; marks = ''; worst = []; run++;
-  const kids = [el('h1', '', t.title), el('p', 'lead', t.lead)];
-  if (dare) kids.splice(1, 0, el('p', 'dare', dare.fell ? t.dare(dare.fell, SCAMS) : t.dare0(SCAMS)));
+  const kids = [el('h2', 'turn', dare ? (dare.fell ? t.dare(dare.fell, SCAMS) : t.dare0(SCAMS)) : t.simT), el('p', 'lead', t.lead)];
   if (!still) kids.push(btn('go', t.start, () => open(true)), el('p', 'note', t.time)); setSide('intro', ...kids);
   screen.className = 'screen lock'; screen.replaceChildren(bar(), el('div', 'clock', '9:41'), ...[1, 0, 4, 6].map((n) => el('div', 'notif', el('b', '', cases[n].from), el('small', '', t.now), el('p', '', cases[n].n.a.m[0]))));
   view?.set('idle');
@@ -73,19 +74,14 @@ async function card(fell) {
   const b = await new Promise((r) => c.toBlob(r)), a = el('a'); a.href = URL.createObjectURL(b); a.download = `${lang === 'es' ? 'caerias' : 'would-you-bite'}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 
-/* ---------- Checker: text goes in with textContent only, never as HTML ---------- */
-const box = $('#msg'), out = $('#out');
-function review() {
-  const v = box.value; if (!v.trim()) { out.className = 'out'; out.replaceChildren(el('p', 'empty', t.cEmpty)); return; }
-  const r = check(v), p = el('p', 'quoted'); let at = 0; for (const m of r.marks) { p.append(r.text.slice(at, m.at), el('mark', 'w' + m.weight, r.text.slice(m.at, m.end))); at = m.end; } p.append(r.text.slice(at));
-  out.className = 'out l' + r.level; out.replaceChildren(el('h3', '', t.lv[r.level]), el('p', '', t.lvP[r.level]), ...(r.ids.length ? [el('ul', '', ...r.ids.map((id) => el('li', '', t.sig[id]))), p] : []));
-}
-let deb; box.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(review, 250); });
-$('#cbtn').append(btn('alt', t.cEx, () => { box.value = t.ex; review(); }), btn('alt', t.cClear, () => { box.value = ''; review(); box.focus(); })); review();
-
 document.body.classList.toggle('still', still); intro();
+const near = new Promise((r) => { if (still) return r(); new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); r(); } }, { rootMargin: '1200px' }).observe($('#practica')); });
+const reel = still ? null : film({ t, reduced, $ });
+wire({ h, t, lang, el, btn });
+if (dare) { side.classList.add('dared'); $('#practica').scrollIntoView(); }
 try {
-  view = await createScene($('.stage'), $('#c'), $('#css'), screen, { reduced }); await document.fonts.ready; measure(); view.set('idle');
+  await near; const { createScene } = await import('./scene.js');
+  view = await createScene($('.stage'), $('#c'), $('#css'), screen, { reduced }); await document.fonts.ready; measure(); if (side.classList.contains('intro')) view.set('idle');
   let last = performance.now(), vis = true; new IntersectionObserver(([e]) => { vis = e.isIntersecting; }).observe($('.stage'));
   const loop = (n) => { const dt = Math.min(.05, (n - last) / 1000); last = n; if (vis) view.render(dt); requestAnimationFrame(loop); }; view.render(.016); requestAnimationFrame(loop); document.body.classList.add('ready');
   if (import.meta.env.DEV) window.__tick = (s) => { for (let n = 0; n < s * 30; n++) view.render(1 / 30); };

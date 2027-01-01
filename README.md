@@ -1,22 +1,20 @@
 # ¿Caerías? · Would you bite?
 
-Siete mensajes llegan a un teléfono. Algunos son estafas y otros no. Practica antes de que te pase.
-*Seven messages reach a phone. Some are scams and some are not. Practice before it happens to you.*
+Revisa un mensaje sospechoso o una captura, sigue los pasos si ya caíste y protege a tu familia. En español e inglés.
+Check a suspicious message or screenshot, follow the steps if you already fell for it, and protect your family.
 
-![¿Caerías?](public/og-es.png)
+**[Español](https://pablo2611.github.io/caerias/) · [English](https://pablo2611.github.io/caerias/en/)**
 
-- **Simulador:** conversaciones con varias salidas; al terminar cada una ves el truco y las señales.
-- **Revisor:** busca señales de estafa en un mensaje pegado. Funciona con reglas en el navegador y puede equivocarse: no encontrar señales no significa que sea seguro.
-- **Privacidad:** sin base de datos, sin analítica y sin cookies. La política de seguridad de la página impide enviar datos a otros servidores. El enlace del reto solo lleva el resultado.
-- Todas las personas y empresas son inventadas. Los enlaces usan `.example`, un dominio reservado que no lleva a ningún sitio.
+- Everything runs in the browser: rule-based checker (`src/check.js`) and on-device text recognition (Tesseract.js). No server, database, cookies or analytics.
+- Installable. On Android it appears in the Share menu; shared messages are handled by the service worker and never reach the network.
+- Film, soundtrack and 3D models are made from code: `film/film.py` and `film/sound.py` (Blender), `film/make.sh` (ffmpeg).
+- The checker can be wrong. Finding no signs does not mean a message is safe.
 
-```sh
-npm ci
+```
+npm install
 npm run dev
 npm test
 npm run build
 ```
 
-Modelos 3D: `blender --background --factory-startup --python blender/build_assets.py -- public/bait.glb`
-
-Proyecto educativo independiente de Pablo Sánchez.
+Steps based on [FTC](https://consumer.ftc.gov/articles/what-do-if-you-were-scammed) and [WhatsApp](https://faq.whatsapp.com/1131652977717250/) guidance. People and companies in the simulator are invented.
